@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GradTrack AI — منصة إدارة مشاريع التخرج بالذكاء الاصطناعي</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- خلفية WebGL GLSL Shader تفاعلية -->
+  <canvas id="bgShaderCanvas"></canvas>
+
+  <!-- إشعار Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ================= شاشة تسجيل الدخول ================= -->
+  <section id="loginView" class="login-screen">
+    <div class="login-card">
+      <div class="brand-badge">⚡ GradTrack AI • WebGL + AI Agent</div>
+      <h1>منصة متابعة مشاريع التخرج</h1>
+      <p class="subtitle">نظام متكامل لثلاثة حسابات (طالب، مشرف، أدمن) مع وكيل ذكاء اصطناعي، شات بوت، متصفح مشروع، ومؤثر WebGL Shader.</p>
+
+      <div id="loginError" class="error-msg hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input id="loginEmail" type="email" required placeholder="student@gradtrack.edu" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">كلمة المرور</label>
+          <input id="loginPassword" type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">تسجيل الدخول</button>
+      </form>
+
+      <div class="demo-box">
+        <h3>دخول سريع بالحسابات التجريبية الجاهزة (Seed Data):</h3>
+        <div class="demo-grid">
+          <button type="button" class="demo-btn" data-email="student@gradtrack.edu" data-pass="student123">
+            <strong>🎓 طالب (تركي علي حدادي)</strong>
+            <span>أنجز 5/8 مهام • 62.5%</span>
+          </button>
+          <button type="button" class="demo-btn" data-email="omar@gradtrack.edu" data-pass="student123">
+            <strong>⚠️ طالب (عمر علي)</strong>
+            <span>لم ينجز شيئاً بعد • 0%</span>
+          </button>
+          <button type="button" class="demo-btn" data-email="doctor@gradtrack.edu" data-pass="doctor123">
+            <strong>👨‍🏫 مشرف (د. خالد مسفر الغامدي)</strong>
+            <span>متابعة الطلاب والتقييم</span>
+          </button>
+          <button type="button" class="demo-btn" data-email="admin@gradtrack.edu" data-pass="admin123">
+            <strong>🛡️👨‍🏫 أدمن (د.خالد الغامدي)</strong>
+            <span>إدارة النظام بالكامل</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= واجهة التطبيق الرئيسية ================= -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">G</div>
+        <div>
+          <h2>GradTrack AI</h2>
+          <small>نظام مشاريع التخرج الذكي</small>
+        </div>
+      </div>
+
+      <div class="user-pill">
+        <div class="name" id="sidebarUserName">—</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);" id="sidebarUserDept">—</div>
+        <span class="role-badge" id="sidebarUserRole">—</span>
+      </div>
+
+      <nav class="nav-menu" id="navMenu"></nav>
+
+      <button id="logoutBtn" class="btn btn-danger btn-block">تسجيل الخروج</button>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">لوحة البيانات</h1>
+          <p id="pageSubtitle">مرحباً بك في منصة متابعة المشروع</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="refreshBtn" class="btn btn-ghost btn-sm">🔄 تحديث البيانات</button>
+          <button id="openChatTopBtn" class="btn btn-primary btn-sm">💬 فتح الشات بوت</button>
+        </div>
+      </header>
+
+      <!-- 1) لوحة بيانات الطالب -->
+      <section id="viewStudentDashboard" class="view-section hidden"></section>
+
+      <!-- 2) لوحة متابعة المشرف / الدكتور -->
+      <section id="viewSupervisorDashboard" class="view-section hidden"></section>
+
+      <!-- 3) لوحة تحكم الأدمن -->
+      <section id="viewAdminDashboard" class="view-section hidden"></section>
+
+      <!-- 4) مركز وكيل الذكاء الاصطناعي (AI Agent) -->
+      <section id="viewAIAgent" class="view-section hidden"></section>
+
+      <!-- 5) متصفح المشروع + مختبر WebGL Shader -->
+      <section id="viewProjectBrowser" class="view-section hidden">
+        <div class="grid-2" style="grid-template-columns: 1fr;">
+          <!-- متصفح الملفات -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🗂️ متصفح هيكل المشروع والملفات (Project Browser)</h3>
+              <button id="toggleNewFileBtn" class="btn btn-accent btn-sm">➕ إنشاء ملف مخرج جديد</button>
+            </div>
+
+            <form id="newFileForm" class="hidden" style="margin-bottom:16px; padding:14px; background:rgba(15,23,42,0.8); border:1px solid var(--border); border-radius:12px;">
+              <div class="grid-2" style="margin-bottom:10px;">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>المجلد / المرحلة</label>
+                  <select id="newFileFolder">
+                    <option value="01_Proposal">01_Proposal (المقترح)</option>
+                    <option value="02_Design">02_Design (التصميم)</option>
+                    <option value="03_Implementation" selected>03_Implementation (التنفيذ)</option>
+                    <option value="04_Testing_Report">04_Testing_Report (الاختبار والتقرير)</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label>اسم الملف (مثلاً notes.md أو module.py)</label>
+                  <input id="newFileName" type="text" required placeholder="feature_update.md" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>محتوى الملف</label>
+                <textarea id="newFileContent" rows="4" placeholder="# اكتب محتوى الملف أو الكود هنا..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-sm">💾 حفظ الملف في المشروع</button>
+            </form>
+
+            <div class="browser-grid">
+              <div class="card" style="padding:14px; background:rgba(7,11,20,0.65);">
+                <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">📁 هيكل المجلدات</div>
+                <div id="fileTreeContainer" class="file-tree">جاري تحميل الملفات...</div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                  <strong id="activeFileName" style="color:var(--primary);">اختر ملفاً للمعاينة</strong>
+                  <small id="activeFileSize" style="color:var(--text-muted);"></small>
+                </div>
+                <pre id="fileContentViewer" class="code-viewer">// اختر أي ملف من الشجرة لاستعراض محتواه هنا...</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- مختبر WebGL / GLSL Shader -->
+          <div class="card">
+            <div class="card-header">
+              <h3>🎨 مختبر المؤثر البصري التفاعلي (WebGL / GLSL Shader Studio)</h3>
+              <span class="badge badge-info">60 FPS • GPU Accelerated</span>
+            </div>
+            <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">
+              حرّك مؤشر الفأرة فوق المعاينة للتفاعل الفوري. يتغير طيف الألوان تلقائياً بناءً على نسبة إنجاز المشروع الحالية!
+            </p>
+            <div class="shader-canvas-wrap">
+              <canvas id="studioShaderCanvas"></canvas>
+            </div>
+            <div class="shader-controls">
+              <div class="form-group" style="margin-bottom:0;">
+                <label>نمط الـ Shader</label>
+                <select id="shaderPresetSelect">
+                  <option value="aurora">موجات الشبكة العصبية (Neural Aurora)</option>
+                  <option value="plasma">بلازما الطاقة الكمّية (Quantum Plasma)</option>
+                  <option value="cybergrid">تضاريس الشبكة الرقمية (Cyber Grid)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>سرعة الحركة (<span id="shaderSpeedVal">1.0</span>x)</label>
+                <input id="shaderSpeedRange" type="range" min="0.2" max="2.5" step="0.1" value="1.0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label>شدة الإضاءة (<span id="shaderIntensityVal">1.0</span>)</label>
+                <input id="shaderIntensityRange" type="range" min="0.4" max="1.8" step="0.1" value="1.0" />
+              </div>
+            </div>
+            <details>
+              <summary style="cursor:pointer; color:var(--primary); font-weight:700; font-size:0.88rem;">عرض كود GLSL Fragment Shader الحي</summary>
+              <pre id="shaderSourceViewer" class="code-viewer" style="margin-top:10px; max-height:240px;"></pre>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= نافذة الشات بوت العائمة ================= -->
+  <button id="chatFab" class="chat-fab hidden">🤖 الشات بوت الذكي</button>
+  <div id="chatDrawer" class="chat-drawer hidden">
+    <div class="chat-header">
+      <div>
+        <strong>🤖 شات بوت GradTrack</strong>
+        <div style="font-size:0.74rem; color:var(--text-muted);">مرتبط مباشرة ببيانات مشروعك</div>
+      </div>
+      <button id="closeChatBtn" class="btn btn-ghost btn-sm">✕</button>
+    </div>
+    <div id="chatMessages" class="chat-messages"></div>
+    <div id="chatSuggestions" class="chat-suggestions"></div>
+    <form id="chatForm" class="chat-input-bar">
+      <input id="chatInput" type="text" placeholder="اكتب سؤالك عن المشروع..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
+    </form>
+  </div>
+
+  <script src="/js/shader.js"></script>
+  <script src="/js/charts.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
